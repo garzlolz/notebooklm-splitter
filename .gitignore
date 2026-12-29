@@ -9,3 +9,8 @@ build/
 *.spec
 assets/ffmpeg/ffmpeg.exe
 assets/ffmpeg/ffprobe.exe
+
+node_modules/
+out/
+release/
+vendor/

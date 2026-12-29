@@ -1,0 +1,71 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        # 依序為 Windows x64、macOS Apple Silicon、macOS Intel
+        os: [windows-latest, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - uses: actions/cache@v6
+        with:
+          path: vendor
+          key: ffmpeg-${{ matrix.os }}-${{ hashFiles('scripts/setup-ffmpeg.ts') }}
+      - name: Prepare bundled FFmpeg
+        shell: bash
+        run: ls vendor/ffmpeg* 2>/dev/null || npm run ffmpeg
+
+      # 測試素材需要編碼器：macOS 隨附的是精簡版，另裝完整版；Windows 隨附版已包含
+      - name: Provide FFmpeg for test fixtures
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then
+            brew install ffmpeg
+            echo "FFMPEG_UNDER_TEST=$PWD/vendor/ffmpeg" >> "$GITHUB_ENV"
+          else
+            echo "$(pwd -W)\\vendor" >> "$GITHUB_PATH"
+          fi
+      - run: npm test
+      - run: npm run package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SourceSlicer-${{ matrix.os }}
+          path: |
+            release/*.exe
+            release/*.dmg
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          merge-multiple: true
+          path: artifacts
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/* --draft --generate-notes --repo "$GITHUB_REPOSITORY"

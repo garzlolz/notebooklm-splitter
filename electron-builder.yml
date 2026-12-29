@@ -1,0 +1,30 @@
+appId: io.github.garzlolz.sourceslicer
+productName: SourceSlicer
+artifactName: ${productName}-${version}-${os}-${arch}.${ext}
+directories:
+  # 不可改用 dist 或 build：舊版的切分結果存放在 dist/output/
+  output: release
+  buildResources: resources
+files:
+  - out/**
+extraResources:
+  - from: vendor
+    to: .
+  - from: node_modules/@fontsource/chakra-petch/LICENSE
+    to: licenses/chakra-petch.txt
+  - from: node_modules/@fontsource/share-tech-mono/LICENSE
+    to: licenses/share-tech-mono.txt
+# App 不含自動更新
+publish: null
+electronLanguages: [zh-TW, zh_TW, en-US, en]
+win:
+  target: nsis
+nsis:
+  oneClick: false
+  allowToChangeInstallationDirectory: true
+mac:
+  target: dmg
+  category: public.app-category.utilities
+  # 未購買 Apple 憑證，以 ad-hoc 簽章讓 Apple Silicon 可執行
+  identity: "-"
+  hardenedRuntime: false
