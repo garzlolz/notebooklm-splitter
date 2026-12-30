@@ -15,9 +15,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 依序為 Windows x64、macOS Apple Silicon、macOS Intel
-        os: [windows-latest, macos-15, macos-15-intel]
+        # Homebrew 已不支援 Intel Mac，Intel 版改在 Apple Silicon 上交叉編譯，以 Rosetta 測試
+        include:
+          - { name: windows-x64, os: windows-latest, arch: x64 }
+          - { name: macos-arm64, os: macos-15, arch: arm64 }
+          - { name: macos-x64, os: macos-15, arch: x64 }
+    name: build (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
+    env:
+      FFMPEG_ARCH: ${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -29,7 +35,7 @@ jobs:
       - uses: actions/cache@v6
         with:
           path: vendor
-          key: ffmpeg-${{ matrix.os }}-${{ hashFiles('scripts/setup-ffmpeg.ts') }}
+          key: ffmpeg-${{ matrix.name }}-${{ hashFiles('scripts/setup-ffmpeg.ts') }}
       - name: Prepare bundled FFmpeg
         shell: bash
         run: ls vendor/ffmpeg* 2>/dev/null || npm run ffmpeg
@@ -45,10 +51,22 @@ jobs:
             echo "$(pwd -W)\\vendor" >> "$GITHUB_PATH"
           fi
       - run: npm test
-      - run: npm run package
+      - run: npm run package -- --${{ matrix.arch }}
+        env:
+          # PR 預設略過簽章；這裡只用 ad-hoc 簽章，不涉及憑證
+          CSC_FOR_PULL_REQUEST: "true"
+      - name: Verify macOS app
+        if: runner.os == 'macOS'
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch == 'x64' && 'x86_64' || 'arm64' }}
+        run: |
+          app=$(echo release/mac*/SourceSlicer.app)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo "$app/Contents/MacOS/SourceSlicer" -verify_arch "$EXPECTED_ARCH"
+          lipo "$app/Contents/Resources/ffmpeg" -verify_arch "$EXPECTED_ARCH"
       - uses: actions/upload-artifact@v7
         with:
-          name: SourceSlicer-${{ matrix.os }}
+          name: SourceSlicer-${{ matrix.name }}
           path: |
             release/*.exe
             release/*.dmg

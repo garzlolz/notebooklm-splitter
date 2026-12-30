@@ -1,6 +1,7 @@
 // 準備隨 App 附帶的 FFmpeg，存放於 vendor/。
 // 用法：npm run ffmpeg              Windows 下載 LGPL 版；macOS 從原始碼編譯精簡版
 //       npm run ffmpeg -- <路徑>    改用本機既有的 ffmpeg
+// macOS 可用環境變數 FFMPEG_ARCH（arm64 或 x64）指定目標架構，預設與本機相同
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -38,11 +39,12 @@ async function fetchWindows(work: string) {
 function buildMac(work: string) {
   const src = join(work, "ffmpeg");
   run("git", ["clone", "--depth=1", "--branch", SOURCE_TAG, "https://github.com/FFmpeg/FFmpeg.git", src]);
+  const arch = (process.env.FFMPEG_ARCH ?? process.arch) === "x64" ? "x86_64" : "arm64";
   // 只做 stream copy，不需要編碼器、濾鏡與外部函式庫
   run("./configure", [
     "--disable-autodetect", "--disable-doc", "--disable-debug", "--disable-network", "--disable-x86asm",
     "--disable-ffplay", "--disable-ffprobe", "--disable-encoders", "--disable-indevs", "--disable-outdevs",
-    "--enable-zlib",
+    "--enable-zlib", "--enable-cross-compile", "--target-os=darwin", `--arch=${arch}`, `--cc=clang -arch ${arch}`,
   ], src);
   run("make", [`-j${availableParallelism()}`], src);
   return join(src, "ffmpeg");
