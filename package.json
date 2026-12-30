@@ -1,0 +1,41 @@
+{
+  "name": "source-slicer",
+  "productName": "SourceSlicer",
+  "version": "1.0.0",
+  "description": "Split oversized files to fit NotebookLM source limits",
+  "author": "garzlolz",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "out/main/index.js",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "build": "npm run typecheck && electron-vite build",
+    "ffmpeg": "node scripts/setup-ffmpeg.ts",
+    "package": "npm run build && electron-builder --publish never"
+  },
+  "devDependencies": {
+    "@fontsource/chakra-petch": "^6.0.1",
+    "@fontsource/share-tech-mono": "^6.0.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^24.19.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

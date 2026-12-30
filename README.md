@@ -1,191 +1,81 @@
-# NotebookLM 檔案切分工具
+# SourceSlicer
 
-將超大檔案自動切分成符合 [NotebookLM](https://notebooklm.google.com/) 上傳限制的多個部分。採用**流暢的 GUI 設計**，支援拖放檔案，多檔案並行處理。
+把過大的檔案切成符合 [NotebookLM](https://notebooklm.google.com/) 來源上限的數份。Windows 與 macOS 桌面應用程式，完全在本機執行，不需要伺服器，也不會上傳檔案。
 
-## 快速開始
+> 本專案與 Google 無關。NotebookLM 是 Google 的產品。
 
-### 推薦方式 — 從源碼執行
+## 功能
 
-```bash
-# 1. 克隆或下載本專案
-git clone https://github.com/yourusername/notebooklm-splitter.git
-cd notebooklm-splitter
+- 拖放檔案或資料夾，先顯示預計切成幾份，再開始處理
+- 影音以 FFmpeg stream copy 切分，**不重新壓縮**，並確認每份的實際大小都在上限內
+- 文字優先在段落與句尾切分，內容完整保留
+- 影片可選擇只取出 AAC 音軌（同樣不重新壓縮）
+- 可取消、重試與查看錯誤原因，並設定同時處理的檔案數
+- 可調整切分上限與輸出位置，提供深淺色主題與繁體中文、英文介面
 
-# 2. 建立虛擬環境
-python3.11 -m venv .venv
-source .venv/bin/activate
+## 切分上限
 
-# 3. 安裝依賴
-pip install -r requirements.txt
-
-# 4. 下載 FFmpeg（首次使用，僅 Windows）
-python setup_ffmpeg.py
-
-# 5. 啟動 GUI
-python main.py
-```
-
-## NotebookLM 限制
-
-| 類型 | 單檔上限 |
+| 類型 | 預設上限 |
 |------|----------|
-| 音訊 / 影片 | 200 MB |
-| 文字（txt、md） | 500,000 字 |
+| 每份檔案大小 | 200 MB |
+| 每份文字字數 | 500,000 |
 
-## 功能特色
+依據 [Google 說明文件](https://support.google.com/notebooklm/answer/16215270?hl=en)（2026-12-28 查閱）：每個來源最多 500,000 words 或 200 MB。文件未說明的部分，本工具採較保守的做法：
 
-- **直觀的拖放介面** — 拖放檔案或資料夾到視窗，自動批次處理
-- **零損失音影片切分** — 使用 FFmpeg `-c copy`，不重新編碼，速度接近磁碟讀寫
-- **智能文字切分** — 優先在段落（`\n\n`）和句子邊界分割，不截斷詞句
-- **多檔案並行** — 同時處理多個檔案，實時進度顯示
-- **自動輸出組織** — `output/{日期}/{檔名}/` 結構，便於管理
+- 中日韓文字每字算 1，其他語言以單字計
+- 1 MB 以 1,000,000 bytes 計算
 
 ## 支援格式
 
 | 類別 | 副檔名 |
 |------|--------|
-| 🎵 音訊 | mp3、wav、m4a、aac、flac、ogg、wma、opus |
-| 🎬 影片 | mp4、mkv、mov、avi、webm |
-| 📄 文字 | txt、md |
+| 音訊 | mp3、wav、m4a、aac、ogg、wma、opus、flac※ |
+| 影片 | mp4、avi、mkv※、mov※、webm※ |
+| 文字 | txt、md（需為 UTF-8） |
 
-## 安裝與配置
+※ 可以切分，但不在 NotebookLM 的上傳格式清單中，可能無法上傳。
 
-### 系統需求
+## 輸出
 
-- **Python 3.11+**（[下載](https://www.python.org/downloads/)）
-- **FFmpeg**（[下載](https://www.gyan.dev/ffmpeg/builds/)）— 用於音影片切分
-
-#### macOS 特定需求
-
-推薦使用 [Homebrew](https://brew.sh/) 安裝 Python 和 FFmpeg：
-
-```bash
-# 安裝 Homebrew（若未安裝）
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-
-# 安裝 Python 3.11
-brew install python@3.11
-
-# 安裝 FFmpeg
-brew install ffmpeg
-
-# 驗證
-python3.11 --version
-ffmpeg -version
-```
-
-### FFmpeg 配置
-
-**選項 A：系統已安裝 FFmpeg**
-
-如果系統 `PATH` 環境變數已包含 FFmpeg，可跳過後續步驟。驗證方法：
-```bash
-ffmpeg -version
-ffprobe -version
-```
-
-**選項 B：自動下載 FFmpeg 到本專案（推薦，僅 Windows）**
-
-```bash
-python setup_ffmpeg.py
-```
-
-腳本會自動從 [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) 下載並解壓縮 `ffmpeg.exe` 與 `ffprobe.exe` 到 `assets/ffmpeg/`。
-
-若要手動安裝，請：
-1. 下載：[ffmpeg-release-essentials.zip](https://www.gyan.dev/ffmpeg/builds/)
-2. 解壓縮，取出 `ffmpeg.exe` 與 `ffprobe.exe`
-3. 放入本專案的 `assets/ffmpeg/` 資料夾
-
-目錄結構應為：
-```
-notebooklm-splitter/
-├── assets/
-│   └── ffmpeg/
-│       ├── ffmpeg         (或 ffmpeg.exe)
-│       └── ffprobe        (或 ffprobe.exe)
-├── main.py
-└── ...
-```
-
-## 編譯成執行檔（可選）
-
-若想自行打包成獨立執行檔（開發用途），執行以下命令會自動偵測你的作業系統並產生對應的應用程式：
-
-```bash
-bash build.sh
-```
-
-### 各平台的打包結果
-
-| 平台 | 輸出格式 | 執行方式 |
-|------|--------|--------|
-| **macOS** | `dist/NotebookLM切分工具.app` | 雙擊 `.app` 檔案，或執行 `open dist/NotebookLM切分工具.app` |
-| **Linux** | `dist/NotebookLM切分工具` | 執行 `./dist/NotebookLM切分工具` |
-| **Windows** | `dist/NotebookLM切分工具.exe` | 雙擊 `.exe` 檔案 |
-
-> **注意：** 
-> - 首次打包需自動安裝 PyInstaller，請確保網路連線正常
-> - 打包檔案僅用於開發測試，不上傳至倉庫（見 `.gitignore`）
-> - macOS 可能需要在「系統偏好設定 > 安全性」允許執行應用程式
-
-## 輸出範例
+預設輸出到「文件」資料夾中的 `SourceSlicer`，可在視窗下方變更：
 
 ```
-output/
-└── 2026-04-24/
+SourceSlicer/
+└── 2026-12-28/
     ├── 演講錄音/
-    │   ├── 演講錄音, part1.mp4    # ~200 MB
-    │   ├── 演講錄音, part2.mp4    # ~200 MB
-    │   └── 演講錄音, part3.mp4    # 剩餘部分
+    │   ├── 演講錄音, part1.mp4
+    │   └── 演講錄音, part2.mp4
     └── 會議筆記/
-        ├── 會議筆記, part1.txt    # ≤500,000 字
-        └── 會議筆記, part2.txt    # 剩餘部分
+        └── 會議筆記.txt        未超過上限，直接複製
 ```
 
-每個部分已自動最佳化，可直接上傳至 NotebookLM。
+同名資料夾已存在時會改用 `演講錄音 (2)`，不會覆蓋既有檔案。
 
-## 架構概覽
+## 安裝
 
+從 [Releases](../../releases) 下載安裝檔，FFmpeg 已包含在內。
+
+安裝檔沒有付費的程式碼簽章，首次開啟時系統會顯示警告：
+
+- **Windows**：在 SmartScreen 視窗選「其他資訊」→「仍要執行」
+- **macOS**：到「系統設定」→「隱私權與安全性」選「強制打開」
+
+## 開發
+
+需要 Node.js 22.18 以上。
+
+```bash
+npm install
+npm run ffmpeg     # 準備 FFmpeg；macOS 會從原始碼編譯，需要 Xcode Command Line Tools
+npm run dev        # 開發模式
+npm test           # 測試，PATH 中需要有完整版 ffmpeg
+npm run package    # 打包到 release/
 ```
-src/
-├── app.py              # GUI 主視窗（CustomTkinter）
-├── models/
-│   └── job.py          # SplitJob 資料類別
-├── splitter/
-│   ├── base.py         # 抽象基類
-│   ├── media_splitter.py   # 音影片切分（FFmpeg）
-│   └── text_splitter.py    # 文字切分（Unicode 計數）
-└── utils/
-    ├── file_utils.py   # 檔案操作輔助函式
-    └── ffmpeg_utils.py  # FFmpeg 路徑檢測（支援 PyInstaller）
-```
 
-## 常見問題
+已有 FFmpeg 時可直接指定：`npm run ffmpeg -- /path/to/ffmpeg`。
 
-### Q: 為什麼音影片切分比較慢？
-A: 使用 FFmpeg `-c copy` 不重新編碼，速度已接近磁碟讀寫限制。如果仍覺得慢，可檢查：
-- 磁碟是否為機械硬碟（HDD）或網路磁碟
-- 系統是否有其他高 I/O 程序在執行
-
-### Q: 文字切分後部分內容丟失？
-A: 不會。本工具計數方式與 NotebookLM 一致（Unicode 字碼點），並優先在語意邊界（段落/句子）切分。
-
-### Q: 可以自訂輸出路徑嗎？
-A: 目前輸出固定為 `output/{日期}/{檔名}/`。如有需要，可修改 `src/utils/file_utils.py` 的 `get_output_dir()` 函式。
-
-### Q: FFmpeg 找不到？
-A: 確認以下其中之一：
-1. 系統 PATH 已安裝 FFmpeg（執行 `ffmpeg -version` 驗證）
-2. 已將 `ffmpeg.exe` 與 `ffprobe.exe` 放入 `assets/ffmpeg/`
+推送 `v*` tag 後，GitHub Actions 會建立 Windows 與 macOS 安裝檔，並產生 draft release。
 
 ## 授權
 
-MIT License
-
-## 相關資源
-
-- [NotebookLM 官網](https://notebooklm.google.com/)
-- [FFmpeg 官網](https://ffmpeg.org/)
-- [CustomTkinter 文件](https://github.com/TomSchimansky/CustomTkinter)
-
+MIT License。介面字體 Chakra Petch 與 Share Tech Mono 採 OFL-1.1 授權。隨附的 FFmpeg 為獨立執行檔，採 LGPL 授權，原始碼見 [ffmpeg.org](https://ffmpeg.org/)。

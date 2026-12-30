@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@import "@fontsource/chakra-petch/latin-500.css";
+@import "@fontsource/chakra-petch/latin-600.css";
+@import "@fontsource/chakra-petch/latin-700.css";
+@import "@fontsource/share-tech-mono/latin-400.css";
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-panel: var(--panel);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-hot: var(--hot);
+  --color-track: var(--track);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+  --color-volt: #fcee0a;
+  /* 英數用內附字體，中文落到系統黑體 */
+  --font-sans: "Chakra Petch", "PingFang TC", "Microsoft JhengHei UI", system-ui, sans-serif;
+  --font-mono: "Share Tech Mono", "PingFang TC", "Microsoft JhengHei UI", monospace;
+}
+
+:root {
+  color-scheme: light;
+  --canvas: #e6eaf3;
+  --panel: #f8faff;
+  --line: #a9b4cb;
+  --ink: #0b0f20;
+  --muted: #4c5875;
+  --accent: #006c86;
+  --hot: #c2004e;
+  --track: #ccd4e4;
+  --warn: #7a5200;
+  --danger: #c1121f;
+  --glow: none;
+  --scanline: rgb(11 15 32 / 0.025);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --canvas: #06070f;
+    --panel: #0d1122;
+    --line: #26375c;
+    --ink: #e4f6ff;
+    --muted: #8a9cc2;
+    --accent: #00f0ff;
+    --hot: #ff2a6d;
+    --track: #1a2440;
+    --warn: #ffc247;
+    --danger: #ff5964;
+    --glow: drop-shadow(0 0 5px rgb(0 240 255 / 0.65));
+    --scanline: rgb(0 240 255 / 0.028);
+  }
+}
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body {
+    @apply bg-canvas font-sans text-sm font-medium text-ink select-none;
+    overflow: hidden;
+  }
+  /* 掃描線 */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background: repeating-linear-gradient(var(--scanline) 0 1px, transparent 1px 3px);
+  }
+  button:not(:disabled), select, input[type="checkbox"] { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--hot); outline-offset: 2px; }
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-thumb { background: var(--line); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+}
+
+@layer components {
+  /* 切角外框。clip-path 會裁掉 border，因此以底色當框線、::before 當內面 */
+  .cut {
+    --cut: 12px;
+    --edge: var(--line);
+    --face: var(--panel);
+    --shape: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut)));
+    position: relative;
+    isolation: isolate;
+    background: var(--edge);
+    clip-path: var(--shape);
+  }
+  .cut::before {
+    content: "";
+    position: absolute;
+    inset: 1px;
+    z-index: -1;
+    background: var(--face);
+    clip-path: var(--shape);
+  }
+  .cut:focus-visible { outline-offset: -4px; }
+
+  .grid-zone {
+    --cut: 24px;
+    --edge: #00f0ff;
+    --face:
+      linear-gradient(rgb(0 240 255 / 0.1) 1px, transparent 1px) center / 100% 28px,
+      linear-gradient(90deg, rgb(0 240 255 / 0.1) 1px, transparent 1px) center / 28px 100%,
+      radial-gradient(ellipse at 50% 120%, rgb(255 42 109 / 0.42), transparent 65%),
+      #090c1c;
+    color: #e4f6ff;
+  }
+  .grid-zone[data-dragging="true"] { --edge: #fcee0a; }
+  .grid-zone[data-dragging="true"]::before { inset: 3px; }
+
+  /* 色版錯位 */
+  .glitch { text-shadow: -2px 0 rgb(0 240 255 / 0.75), 2px 0 rgb(255 42 109 / 0.75); }
+
+  .btn {
+    --cut: 9px;
+    @apply inline-flex h-9 shrink-0 items-center justify-center gap-2 px-4 font-semibold tracking-wide whitespace-nowrap disabled:opacity-40;
+  }
+  .btn:hover:not(:disabled) { --edge: var(--accent); color: var(--accent); }
+  .btn-volt { --edge: #fcee0a; --face: #fcee0a; color: #0b0f20; }
+  .btn-volt:hover:not(:disabled) { --edge: #fff; --face: #fff685; color: #0b0f20; }
+  .icon-btn {
+    @apply inline-flex size-8 shrink-0 items-center justify-center text-muted transition-colors hover:bg-track hover:text-accent;
+  }
+  .field {
+    @apply h-9 border border-line bg-canvas px-2.5 font-mono text-ink hover:border-accent;
+  }
+  .glow { filter: var(--glow); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
