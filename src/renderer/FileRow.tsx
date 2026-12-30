@@ -6,7 +6,7 @@ import type { Settings } from "./settings.ts";
 
 const ICONS: Record<Kind, typeof Film> = { audio: AudioLines, video: Film, text: FileText };
 
-/** NotebookLM 說明文件未列出的格式。 */
+/** Gemini Notebook 說明文件未列出的格式。 */
 const UNLISTED = new Set(["flac", "mkv", "mov", "webm"]);
 const MAX_SEGMENTS = 24;
 

@@ -45,4 +45,4 @@ src/renderer/         React 介面；設定存於 localStorage，文字集中在
 ## 注意
 
 - 建置輸出是 `out/` 與 `release/`。不要改用 `dist/` 或 `build/`：舊版的切分結果存放在本機的 `dist/output/`
-- 上限依據 https://support.google.com/notebooklm/answer/16215270
+- 上限依據 https://support.google.com/gemininotebook/answer/16215270

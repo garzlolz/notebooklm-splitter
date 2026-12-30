@@ -2,7 +2,7 @@
   "name": "source-slicer",
   "productName": "SourceSlicer",
   "version": "1.0.0",
-  "description": "Split oversized files to fit NotebookLM source limits",
+  "description": "Split oversized files to fit Gemini Notebook source limits",
   "author": "garzlolz",
   "license": "MIT",
   "private": true,
