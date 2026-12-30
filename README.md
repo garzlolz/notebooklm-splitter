@@ -9,7 +9,7 @@
 - 拖放檔案或資料夾，先顯示預計切成幾份，再開始處理
 - 影音以 FFmpeg stream copy 切分，**不重新壓縮**，並確認每份的實際大小都在上限內
 - 文字優先在段落與句尾切分，內容完整保留
-- 影片可選擇只取出 AAC 音軌（同樣不重新壓縮）
+- 影片可選擇只取出音訊，直接複製 AAC 音軌並存成 m4a（同樣不重新壓縮）
 - 可取消、重試與查看錯誤原因，並設定同時處理的檔案數
 - 可調整切分上限與輸出位置，提供深淺色主題與繁體中文、英文介面
 
@@ -35,6 +35,12 @@
 
 ※ 可以切分，但不在 NotebookLM 的上傳格式清單中，可能無法上傳。
 
+### 限制
+
+- 「只取出音軌」僅支援 AAC 音軌。WebM 等使用 Opus、Vorbis 的影片會回報錯誤，但仍可直接切分影片
+- 影片只能從關鍵影格開始切，相鄰兩份的交界可能有短暫重複
+- 非 UTF-8 的文字檔會回報錯誤，請先轉換編碼
+
 ## 輸出
 
 預設輸出到「文件」資料夾中的 `SourceSlicer`，可在視窗下方變更：
@@ -53,28 +59,53 @@ SourceSlicer/
 
 ## 安裝
 
-從 [Releases](../../releases) 下載安裝檔，FFmpeg 已包含在內。
+從 [Releases](../../releases) 下載對應的安裝檔，FFmpeg 已包含在內：
+
+| 平台 | 檔名結尾 |
+|------|----------|
+| Windows（x64） | `win-x64.exe` |
+| macOS（Apple Silicon） | `mac-arm64.dmg` |
+| macOS（Intel） | `mac-x64.dmg` |
 
 安裝檔沒有付費的程式碼簽章，首次開啟時系統會顯示警告：
 
 - **Windows**：在 SmartScreen 視窗選「其他資訊」→「仍要執行」
 - **macOS**：到「系統設定」→「隱私權與安全性」選「強制打開」
 
+## 與舊版的差異
+
+SourceSlicer 的前身是以 Python 撰寫的「NotebookLM 檔案切分工具」，改版後的主要變更：
+
+- 取出音訊改為直接複製 AAC 音軌，不再重新編碼為 128 kbps
+- 文字上限改以字數計算，不再計算字元數，英文檔案的份數會明顯減少
+- 重複切分同一檔案時另建資料夾，不再覆蓋先前的結果
+- 新增取消、重試、自訂上限與輸出位置，並支援 macOS
+
 ## 開發
 
 需要 Node.js 22.18 以上。
 
 ```bash
+git clone https://github.com/garzlolz/source-slicer.git
+cd source-slicer
 npm install
 npm run ffmpeg     # 準備 FFmpeg；macOS 會從原始碼編譯，需要 Xcode Command Line Tools
 npm run dev        # 開發模式
+npm run typecheck  # 型別檢查
 npm test           # 測試，PATH 中需要有完整版 ffmpeg
 npm run package    # 打包到 release/
 ```
 
 已有 FFmpeg 時可直接指定：`npm run ffmpeg -- /path/to/ffmpeg`。
 
-推送 `v*` tag 後，GitHub Actions 會建立 Windows 與 macOS 安裝檔，並產生 draft release。
+在 Apple Silicon 上打包 Intel 版：
+
+```bash
+FFMPEG_ARCH=x64 npm run ffmpeg
+npm run package -- --x64
+```
+
+推送 `v*` tag 後，GitHub Actions 會測試並建立三個平台的安裝檔，再產生 draft release。
 
 ## 授權
 
