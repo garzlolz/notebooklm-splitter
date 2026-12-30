@@ -2,9 +2,9 @@
 
 [English](README.md) | 繁體中文
 
-把過大的檔案切成符合 [NotebookLM](https://notebooklm.google.com/) 來源上限的數份。Windows 與 macOS 桌面應用程式，完全在本機執行，不需要伺服器，也不會上傳檔案。
+把過大的檔案切成符合 [Gemini Notebook](https://notebook.google.com/)（原 NotebookLM）來源上限的數份。Windows 與 macOS 桌面應用程式，完全在本機執行，不需要伺服器，也不會上傳檔案。
 
-> 本專案與 Google 無關。NotebookLM 是 Google 的產品。
+> 本專案與 Google 無關。Gemini Notebook 是 Google 的產品。
 
 ## 功能
 
@@ -22,7 +22,7 @@
 | 每份檔案大小 | 200 MB |
 | 每份文字字數 | 500,000 |
 
-依據 [Google 說明文件](https://support.google.com/notebooklm/answer/16215270?hl=en)（2026-12-28 查閱）：每個來源最多 500,000 words 或 200 MB。文件未說明的部分，本工具採較保守的做法：
+依據 [Google 說明文件](https://support.google.com/gemininotebook/answer/16215270?hl=en)（2026-12-30 查閱）：每個來源最多 500,000 words 或 200 MB。文件未說明的部分，本工具採較保守的做法：
 
 - 中日韓文字每字算 1，其他語言以單字計
 - 1 MB 以 1,000,000 bytes 計算
@@ -35,7 +35,7 @@
 | 影片 | mp4、avi、mkv※、mov※、webm※ |
 | 文字 | txt、md（需為 UTF-8） |
 
-※ 可以切分，但不在 NotebookLM 的上傳格式清單中，可能無法上傳。
+※ 可以切分，但不在 Gemini Notebook 的上傳格式清單中，可能無法上傳。
 
 ### 限制
 

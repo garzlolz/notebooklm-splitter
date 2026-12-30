@@ -2,9 +2,9 @@
 
 English | [繁體中文](README.zh-TW.md)
 
-Split oversized files into parts that fit [NotebookLM](https://notebooklm.google.com/) source limits. SourceSlicer is a desktop app for Windows and macOS. It runs entirely on your computer, needs no server, and never uploads your files.
+Split oversized files into parts that fit [Gemini Notebook](https://notebook.google.com/) (formerly NotebookLM) source limits. SourceSlicer is a desktop app for Windows and macOS. It runs entirely on your computer, needs no server, and never uploads your files.
 
-> This project is not affiliated with Google. NotebookLM is a Google product.
+> This project is not affiliated with Google. Gemini Notebook is a Google product.
 
 ## Features
 
@@ -22,7 +22,7 @@ Split oversized files into parts that fit [NotebookLM](https://notebooklm.google
 | Size per part | 200 MB |
 | Words per part | 500,000 |
 
-These follow [Google's help page](https://support.google.com/notebooklm/answer/16215270?hl=en) (checked 2026-12-28), which allows up to 500,000 words or 200 MB per source. Where the page gives no detail, SourceSlicer takes the cautious reading:
+These follow [Google's help page](https://support.google.com/gemininotebook/answer/16215270?hl=en) (checked 2026-12-30), which allows up to 500,000 words or 200 MB per source. Where the page gives no detail, SourceSlicer takes the cautious reading:
 
 - Each Chinese, Japanese or Korean character counts as one word; other languages are counted by word
 - 1 MB is 1,000,000 bytes
@@ -35,7 +35,7 @@ These follow [Google's help page](https://support.google.com/notebooklm/answer/1
 | Video | mp4, avi, mkv※, mov※, webm※ |
 | Text | txt, md (UTF-8 only) |
 
-※ Can be split, but isn't on NotebookLM's list of upload formats, so the parts may be rejected.
+※ Can be split, but isn't on Gemini Notebook's list of upload formats, so the parts may be rejected.
 
 ### Limitations
 

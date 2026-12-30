@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import type { Messages } from "./i18n.ts";
 import type { Theme } from "../shared/types.ts";
-import { type Lang, NOTEBOOKLM_LIMITS, type Settings } from "./settings.ts";
+import { type Lang, SOURCE_LIMITS, type Settings } from "./settings.ts";
 
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
@@ -52,7 +52,7 @@ export function SettingsDialog({ open, settings, t, onChange, onClose }: Props) 
     else ref.current?.close();
   }, [open]);
 
-  const isDefault = settings.maxMb === NOTEBOOKLM_LIMITS.maxMb && settings.maxWords === NOTEBOOKLM_LIMITS.maxWords;
+  const isDefault = settings.maxMb === SOURCE_LIMITS.maxMb && settings.maxWords === SOURCE_LIMITS.maxWords;
 
   return (
     <dialog
@@ -73,7 +73,7 @@ export function SettingsDialog({ open, settings, t, onChange, onClose }: Props) 
         <section className="mt-3">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-hot">{t.limits}</h3>
-            <button className="text-xs font-semibold text-accent disabled:invisible" disabled={isDefault} onClick={() => onChange(NOTEBOOKLM_LIMITS)}>
+            <button className="text-xs font-semibold text-accent disabled:invisible" disabled={isDefault} onClick={() => onChange(SOURCE_LIMITS)}>
               {t.reset}
             </button>
           </div>
